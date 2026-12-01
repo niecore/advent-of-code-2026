@@ -6,8 +6,9 @@ import Data.List (group, sort, sortOn)
 part1 :: String -> Int
 part1 = product . map head . take 3 . largestGroups . parseNumbers
 
+-- | Multiply the three least frequent numbers in the input.
 part2 :: String -> Int
-part2 _ = 0
+part2 = product . map head . take 3 . reverse . largestGroups . parseNumbers
 
 -- | One number per line.
 parseNumbers :: String -> [Int]
