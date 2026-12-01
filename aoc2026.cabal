@@ -1,0 +1,13 @@
+cabal-version:      3.0
+name:               aoc2026
+version:            0.1.0.0
+build-type:         Simple
+
+executable aoc
+    main-is:          Main.hs
+    hs-source-dirs:   app, src
+    -- Add every new day here
+    other-modules:    Day01
+    build-depends:    base, containers
+    default-language: GHC2021
+    ghc-options:      -Wall -O2

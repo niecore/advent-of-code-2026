@@ -1,0 +1,28 @@
+module Main (main) where
+
+import System.Environment (getArgs)
+import Text.Printf (printf)
+
+import qualified Day01
+
+-- Add every new day here
+solve :: Int -> Maybe (String -> Int, String -> Int)
+solve 1 = Just (Day01.part1, Day01.part2)
+solve _ = Nothing
+
+main :: IO ()
+main = do
+  args <- getArgs
+  case args of
+    [d]            -> run (read d) ""
+    [d, "example"] -> run (read d) ".example"
+    _              -> putStrLn "usage: cabal run aoc -- <day> [example]"
+
+run :: Int -> String -> IO ()
+run day suffix =
+  case solve day of
+    Nothing -> printf "Day %d is not solved yet\n" day
+    Just (p1, p2) -> do
+      input <- readFile (printf "inputs/day%02d%s.txt" day suffix)
+      printf "Part 1: %d\n" (p1 input)
+      printf "Part 2: %d\n" (p2 input)

@@ -1,0 +1,6 @@
+dist-newstyle/
+result
+
+# Puzzle inputs are personal; the AoC author asks not to publish them
+inputs/*.txt
+.direnv/

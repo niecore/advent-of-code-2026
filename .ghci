@@ -1,0 +1,2 @@
+-- :ex 01  ->  reload, open Day01 with all its helpers, and bind `input` to the example file
+:def! ex \d -> pure (unlines [":reload", ":m *Day" ++ d, "input <- readFile \"inputs/day" ++ d ++ ".example.txt\""])
