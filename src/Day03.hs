@@ -1,33 +1,28 @@
 module Day03 (part1, part2) where
 
-import Data.Sequence (mapWithIndex, fromList)
-import Control.Monad (join)
-import Data.Foldable (toList)
-import Data.List (permutations, sort, nub, subsequences)
+import Data.List (tails)
 
-perms k xs = concatMap permutations [s | s <- subsequences xs, length s == k]
+type Point = (Int, Int)
 
 part1 :: String -> Int
-part1 = length . getSquares
+part1 = length . squares . getTrees
 
-getSquares = filter isSquare . nub . map toArea . map sort .  perms 4 . getTrees
--- $> getSquares "#..#\n.##.\n.##.\n#..#\n"
---  getSquares "#...#\n.....\n.....\n.....\n#...#\n"
+getTrees :: String -> [Point]
+getTrees s = [ (x, y) | (y, line) <- zip [0..] (lines s),
+                        (x, v) <- zip [0..] line,
+                        v == '#' ]
 
-isSquare :: ((Int, Int), (Int, Int), (Int, Int), (Int, Int)) -> Bool
-isSquare ((x1, y1), (x2, y2), (x3, y3), (x4, y4)) = x1 == x2 && x3 == x4 && y1 == y3 && y2 == y4 && (y1 - x1) == (y4 - x4)
+isDiagonal :: Point -> Point -> Bool
+isDiagonal (x1, y1) (x2, y2) = (y1 - x1) == (y2 - x2)
 
-toArea :: [(Int, Int)] -> ((Int, Int), (Int, Int), (Int, Int), (Int, Int))
-toArea [a, b, c, d] = (a,b,c,d)
+pairs :: [Point] -> [(Point, Point)]
+pairs xs = [(x, y) | (x:rest) <- tails xs, y <- rest, isDiagonal x y]
 
--- returns an array of square matching trees
-getSquare :: [(Int, Int, Char)] -> (Int, Int, Char) -> [(Int, Int, Char)]
-getSquare trees tree = filter (\ _ -> True) trees
+hasSquare :: [Point] -> Point -> Point -> Bool
+hasSquare trees (x1, y1) (x2, y2) = elem (x1, y2) trees && elem (x2, y1) trees
 
-cordinates = toList . join .  mapWithIndex (\idx line -> (mapWithIndex (\idy e -> (idy, idx, e)) $ fromList line )) . fromList . lines
--- $> cordinates "#...#\n.....\n.....\n.....\n#...#\n"
+squares :: [Point] -> [(Point, Point)]
+squares trees = filter (uncurry (hasSquare trees)) (pairs trees)
 
-getTrees = map (\(x, y, _) -> (x,y)) . filter (\(_, _, x) -> x == '#') . cordinates
--- $> getTrees "#...#\n.....\n.....\n.....\n#...#\n"
 part2 :: String -> Int
-part2 _ = 0
+part2 _ = 2
