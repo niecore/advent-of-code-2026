@@ -6,12 +6,14 @@ import Text.Printf (printf)
 import qualified Day01
 import qualified Day02
 import qualified Day03
+import qualified Day04
 
 -- Add every new day here
 solve :: Int -> Maybe (String -> Int, String -> Int)
 solve 1 = Just (Day01.part1, Day01.part2)
 solve 2 = Just (Day02.part1, Day02.part2)
 solve 3 = Just (Day03.part1, Day03.part2)
+solve 4 = Just (Day04.part1, Day04.part2)
 solve _ = Nothing
 
 main :: IO ()
