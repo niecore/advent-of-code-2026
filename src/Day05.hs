@@ -1,7 +1,7 @@
 module Day05 (part1, part2) where
 
 import Numeric (showOct)
-import Data.List (nub, sort)
+import Data.List (nub)
 import Control.Monad (replicateM)
 import qualified Data.Set as Set
 
@@ -37,21 +37,24 @@ pressButton display (Replace a b) = read ( map (\c -> if c == a' then b' else c)
 
 pressButtonSafe :: Int -> Button -> Int
 pressButtonSafe display button
-    | newDisplay <- pressButton display button, newDisplay > 9999 = display
-    | otherwise = pressButton display button
+    | newDisplay > 9999 = display
+    | otherwise         = newDisplay
+    where
+        newDisplay = pressButton display button
 
 cookTime :: [Button] -> Int
-cookTime = foldl (\acc x -> pressButton acc x ) 0
+cookTime = foldl pressButton 0
 
 permsRepUpTo :: Int -> [a] -> [[a]]
 permsRepUpTo k xs = concatMap (`replicateM` xs) [1 .. k]
 
 part1 :: String -> Int
-part1 = sum . sort . nub . map cookTime . permsRepUpTo 3 . parseLine
+part1 = sum . nub . map cookTime . permsRepUpTo 3 . parseLine
 
 part2 :: String -> Int
 part2 = solve2 . parseLine
 
+solve2 :: [Button] -> Int
 solve2 buttons = sum $ visit Set.empty 0
     where
         visit :: Set.Set Int -> Int -> Set.Set Int
