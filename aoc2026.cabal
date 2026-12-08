@@ -7,7 +7,8 @@ executable aoc
     main-is:          Main.hs
     hs-source-dirs:   app, src
     -- Add every new day here
-    other-modules:    Day01, Day02, Day03, Day04
+    other-modules:    Day01, Day02, Day03, Day04, Day05
     build-depends:    base, containers
     default-language: GHC2021
+    default-extensions: MultilineStrings
     ghc-options:      -Wall -O2 -Wincomplete-patterns
