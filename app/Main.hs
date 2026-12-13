@@ -8,6 +8,7 @@ import qualified Day02
 import qualified Day03
 import qualified Day04
 import qualified Day05
+import qualified Day06
 
 -- Add every new day here
 solve :: Int -> Maybe (String -> Int, String -> Int)
@@ -16,6 +17,7 @@ solve 2 = Just (Day02.part1, Day02.part2)
 solve 3 = Just (Day03.part1, Day03.part2)
 solve 4 = Just (Day04.part1, Day04.part2)
 solve 5 = Just (Day05.part1, Day05.part2)
+solve 6 = Just (Day06.part1, Day06.part2)
 solve _ = Nothing
 
 main :: IO ()
