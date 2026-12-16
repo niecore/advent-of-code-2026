@@ -11,6 +11,7 @@ import qualified Day03
 import qualified Day04
 import qualified Day05
 import qualified Day06
+import qualified Day07
 
 -- Add every new day here
 solve :: Int -> Maybe (String -> String, String -> String)
@@ -20,6 +21,7 @@ solve 3 = parts Day03.part1 Day03.part2
 solve 4 = parts Day04.part1 Day04.part2
 solve 5 = parts Day05.part1 Day05.part2
 solve 6 = parts Day06.part1 Day06.part2
+solve 7 = parts Day07.part1 Day07.part2
 solve _ = Nothing
 
 -- Wrap a day's parts so each can return any showable type
