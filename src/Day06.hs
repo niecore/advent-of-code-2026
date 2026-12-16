@@ -1,7 +1,7 @@
 module Day06 (part1, part2, Grid (..)) where
 
 import Data.List.Split (splitOn)
-import Data.List (tails, sort, head, intercalate)
+import Data.List (tails, find, intercalate)
 
 import qualified Data.Map as Map
 import qualified Data.Set as Set
@@ -20,9 +20,6 @@ data Flood = Flood
 
 part1 :: String -> Int
 part1 = findMiddle . undirected . parse
-
-part2 :: String -> Int
-part2 _ = 0
 
 parse :: String -> Directed
 parse = Directed . Map.fromList . map parseLine . lines
@@ -80,31 +77,92 @@ getGrid (Undirected g) = Grid coordinateSystem
         w :: Distance
         w = minimum (map (\(c1, c2) -> (distance c1) Map.! c2) [(x, y) | (x:rest) <- tails [a,b,c,d], y <- rest])
 
+        -- todo get target corners
+        (cornerA, cornerB) = (a, b)
+
         coordinateSystem :: Map.Map Id Pos
-        coordinateSystem = Map.intersectionWith (getCoords w) (distance a) (distance c)
+        coordinateSystem = Map.intersectionWith (getCoords w) (distance cornerA) (distance cornerB)
 
         -- solve to x,y cords based on manhatten distances from corners
         getCoords :: Distance -> Distance -> Distance -> Pos
         getCoords width dA dB = ((dA - dB + width) `div` 2, (dA + dB - width) `div` 2)
 
-        target = Map.fromList [(1,(11,20)),(2,(10,22)),(3,(12,20))]
+orientateGrid :: Grid -> Grid -> [Grid]
+orientateGrid target current = [ shiftToReference target (f current) | f <- orientations ]
+    where
+        rotateG :: Grid -> Grid
+        rotateG (Grid g) = Grid (Map.map (\(x,y) -> (-y, x)) g)
 
+        flipG :: Grid -> Grid
+        flipG (Grid g) = Grid (Map.map (\(x,y) -> (-x, y)) g)
+
+        orientations :: [Grid -> Grid]
+        orientations = [
+            id,
+            rotateG,
+            rotateG . rotateG,
+            rotateG . rotateG . rotateG,
+            flipG,
+            rotateG . flipG,
+            rotateG . rotateG . flipG,
+            rotateG . rotateG . rotateG . flipG]
+
+        shiftToReference :: Grid -> Grid -> Grid
+        shiftToReference (Grid target) (Grid g)  = Grid (Map.map (\(x,y) -> (x+ox, y+oy)) g)
+            where
+                (label, reference@(rx,ry)) = Map.findMin target
+                current :: Pos
+                current@(cx,cy) = g Map.! label
+                offset :: Pos
+                offset@(ox,oy) = (rx - cx, ry - cy)
+
+        valid :: Grid -> Grid -> Bool
+        valid (Grid targets) (Grid g)  = all (\(k, v) -> g Map.! k == v) (Map.toList targets)
+
+findGrid :: [Grid] -> Grid -> Maybe (Bool, Grid)
+findGrid grids target = find (\(fits, g) -> fits == True) (map (\g -> (valid target g, g)) grids)
+    where
+        valid :: Grid -> Grid -> Bool
+        valid (Grid targets) (Grid g)  = all (\(k, v) -> g Map.! k == v) (Map.toList targets)
+
+solveExample g = case findGrid (orientateGrid exampleTarget g) exampleTarget of
+    Just (_, Grid (s)) -> s Map.! 7
+    where
+    exampleTarget = Grid (Map.fromList [(1,(11,20)),(2,(10,22)),(3,(12,20))])
+
+part2 :: String -> Pos
+part2 s = case findGrid (orientateGrid targetCords grid) targetCords of
+    Just (_, Grid (found)) -> found Map.! targetId
+    Nothing -> error "could not find grid"
+    where
+        grid = getGrid . undirected $ parse s
+        targetCords = Grid (Map.fromList [(1,(47,30)),(2,(29,59)),(3,(56,35))])
+        targetId = 2026
 
 -- | Node ids placed on the coordinate grid.
 --   'show' draws the grid row by row; empty cells show as '.'.
 newtype Grid = Grid (Map.Map Id Pos)
 
 instance Show Grid where
+  -- lists of grids: no brackets/commas, blank line between grids
+  showList grids rest = intercalate "\n" (map show grids) ++ rest
+
   show (Grid positions)
     | Map.null positions = ""
-    | otherwise          = intercalate "\n" rows
+    | otherwise          = unlines (header : separator : rows)
     where
       entries = Map.toList positions
       grid    = Map.fromList [ (p, v) | (v, p) <- entries ]
       xs      = map (fst . snd) entries
       ys      = map (snd . snd) entries
-      width   = maximum [ length (show v) | (v, _) <- entries ]
+      xRange  = [minimum xs .. maximum xs]
+      yRange  = [minimum ys .. maximum ys]
+      -- column width fits both the ids and the x coordinates
+      width   = maximum (map (length . show . fst) entries ++ map (length . show) xRange)
+      yWidth  = maximum (map (length . show) yRange)
       cell p  = maybe "." show (Map.lookup p grid)
-      pad s   = replicate (width - length s) ' ' ++ s
-      rows    = [ unwords [ pad (cell (x, y)) | x <- [minimum xs .. maximum xs] ]
-                | y <- [minimum ys .. maximum ys] ]
+      padTo n s = replicate (n - length s) ' ' ++ s
+      line ys' cells = padTo yWidth ys' ++ " | " ++ unwords (map (padTo width) cells)
+      header    = line "" (map show xRange)
+      separator = replicate yWidth '-' ++ "-+-" ++ replicate ((width + 1) * length xRange - 1) '-'
+      rows      = [ line (show y) [ cell (x, y) | x <- xRange ] | y <- yRange ]
