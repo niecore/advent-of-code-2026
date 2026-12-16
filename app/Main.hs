@@ -1,5 +1,7 @@
 module Main (main) where
 
+import Data.Maybe (fromMaybe)
+import Data.Typeable (Typeable, cast)
 import System.Environment (getArgs)
 import Text.Printf (printf)
 
@@ -11,14 +13,23 @@ import qualified Day05
 import qualified Day06
 
 -- Add every new day here
-solve :: Int -> Maybe (String -> Int, String -> Int)
-solve 1 = Just (Day01.part1, Day01.part2)
-solve 2 = Just (Day02.part1, Day02.part2)
-solve 3 = Just (Day03.part1, Day03.part2)
-solve 4 = Just (Day04.part1, Day04.part2)
-solve 5 = Just (Day05.part1, Day05.part2)
-solve 6 = Just (Day06.part1, Day06.part2)
+solve :: Int -> Maybe (String -> String, String -> String)
+solve 1 = parts Day01.part1 Day01.part2
+solve 2 = parts Day02.part1 Day02.part2
+solve 3 = parts Day03.part1 Day03.part2
+solve 4 = parts Day04.part1 Day04.part2
+solve 5 = parts Day05.part1 Day05.part2
+solve 6 = parts Day06.part1 Day06.part2
 solve _ = Nothing
+
+-- Wrap a day's parts so each can return any showable type
+parts :: (Show a, Typeable a, Show b, Typeable b)
+      => (String -> a) -> (String -> b) -> Maybe (String -> String, String -> String)
+parts p1 p2 = Just (display . p1, display . p2)
+
+-- Strings are printed as-is (no quotes), everything else via show
+display :: (Show a, Typeable a) => a -> String
+display x = fromMaybe (show x) (cast x)
 
 main :: IO ()
 main = do
@@ -34,5 +45,5 @@ run day suffix =
     Nothing -> printf "Day %d is not solved yet\n" day
     Just (p1, p2) -> do
       input <- readFile (printf "inputs/day%02d%s.txt" day suffix)
-      printf "Part 1: %d\n" (p1 input)
-      printf "Part 2: %d\n" (p2 input)
+      printf "Part 1: %s\n" (p1 input)
+      printf "Part 2: %s\n" (p2 input)

@@ -125,14 +125,9 @@ findGrid grids target = find (\(fits, g) -> fits == True) (map (\g -> (valid tar
         valid :: Grid -> Grid -> Bool
         valid (Grid targets) (Grid g)  = all (\(k, v) -> g Map.! k == v) (Map.toList targets)
 
-solveExample g = case findGrid (orientateGrid exampleTarget g) exampleTarget of
-    Just (_, Grid (s)) -> s Map.! 7
-    where
-    exampleTarget = Grid (Map.fromList [(1,(11,20)),(2,(10,22)),(3,(12,20))])
-
 part2 :: String -> Pos
 part2 s = case findGrid (orientateGrid targetCords grid) targetCords of
-    Just (_, Grid (found)) -> found Map.! targetId
+    Just (_, Grid found) -> found Map.! targetId
     Nothing -> error "could not find grid"
     where
         grid = getGrid . undirected $ parse s
