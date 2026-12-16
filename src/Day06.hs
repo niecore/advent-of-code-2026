@@ -87,8 +87,8 @@ getGrid (Undirected g) = Grid coordinateSystem
         getCoords :: Distance -> Distance -> Distance -> Pos
         getCoords width dA dB = ((dA - dB + width) `div` 2, (dA + dB - width) `div` 2)
 
-orientateGrid :: Grid -> Grid -> [Grid]
-orientateGrid target current = [ shiftToReference target (f current) | f <- orientations ]
+orientations :: Grid -> [Grid]
+orientations current = [ f current | f <- transfers ]
     where
         rotateG :: Grid -> Grid
         rotateG (Grid g) = Grid (Map.map (\(x,y) -> (-y, x)) g)
@@ -96,8 +96,8 @@ orientateGrid target current = [ shiftToReference target (f current) | f <- orie
         flipG :: Grid -> Grid
         flipG (Grid g) = Grid (Map.map (\(x,y) -> (-x, y)) g)
 
-        orientations :: [Grid -> Grid]
-        orientations = [
+        transfers :: [Grid -> Grid]
+        transfers = [
             id,
             rotateG,
             rotateG . rotateG,
@@ -107,31 +107,25 @@ orientateGrid target current = [ shiftToReference target (f current) | f <- orie
             rotateG . rotateG . flipG,
             rotateG . rotateG . rotateG . flipG]
 
-        shiftToReference :: Grid -> Grid -> Grid
-        shiftToReference (Grid target) (Grid g)  = Grid (Map.map (\(x,y) -> (x+ox, y+oy)) g)
-            where
-                (label, reference@(rx,ry)) = Map.findMin target
-                current :: Pos
-                current@(cx,cy) = g Map.! label
-                offset :: Pos
-                offset@(ox,oy) = (rx - cx, ry - cy)
-
-        valid :: Grid -> Grid -> Bool
-        valid (Grid targets) (Grid g)  = all (\(k, v) -> g Map.! k == v) (Map.toList targets)
-
-findGrid :: [Grid] -> Grid -> Maybe (Bool, Grid)
-findGrid grids target = find (\(fits, g) -> fits == True) (map (\g -> (valid target g, g)) grids)
+shiftToReference :: Grid -> Grid -> Grid
+shiftToReference (Grid target) (Grid g)  = Grid (Map.map (\(x,y) -> (x+ox, y+oy)) g)
     where
-        valid :: Grid -> Grid -> Bool
-        valid (Grid targets) (Grid g)  = all (\(k, v) -> g Map.! k == v) (Map.toList targets)
+        (label, reference@(rx,ry)) = Map.findMin target
+        current :: Pos
+        current@(cx,cy) = g Map.! label
+        offset :: Pos
+        offset@(ox,oy) = (rx - cx, ry - cy)
+
+validWithReference :: Grid -> Grid -> Bool
+validWithReference (Grid targets) (Grid g)  = all (\(k, v) -> g Map.! k == v) (Map.toList targets)
 
 part2 :: String -> Pos
-part2 s = case findGrid (orientateGrid targetCords grid) targetCords of
-    Just (_, Grid found) -> found Map.! targetId
+part2 s = case find (validWithReference reference) . map (shiftToReference reference) . orientations $ grid of
+    Just (Grid found) -> found Map.! targetId
     Nothing -> error "could not find grid"
     where
         grid = getGrid . undirected $ parse s
-        targetCords = Grid (Map.fromList [(1,(47,30)),(2,(29,59)),(3,(56,35))])
+        reference = Grid (Map.fromList [(1,(47,30)),(2,(29,59)),(3,(56,35))])
         targetId = 2026
 
 -- | Node ids placed on the coordinate grid.
